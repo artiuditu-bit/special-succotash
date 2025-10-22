@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ábaco Mental</title>
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f0efed;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    text-align: center;
+    padding: 2rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: #0f0f0f;
+  }
+  p.subtitle {
+    margin: 0.5rem 0 2rem 0;
+    color: #6b6b6b;
+  }
+  .controls, .results {
+    margin: 1rem 0;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  input, select, button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+  button {
+    background: #c8a96a;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .abaco-display {
+    font-size: 3rem;
+    margin: 2rem 0;
+    color: #111111;
+    min-height: 3rem;
+  }
+  .result-text {
+    font-size: 1.2rem;
+    color: #0f0f0f;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ábaco Mental</h1>
+  <p class="subtitle">Entrena tu rapidez mental con un ábaco virtual</p>
+</header>
+
+<div class="controls">
+  <label>Operación:
+    <select id="operation">
+      <option value="sum">Suma</option>
+      <option value="sub">Resta</option>
+      <option value="mul">Multiplicación</option>
+    </select>
+  </label>
+  <label>Rango:
+    <select id="range">
+      <option value="10">1-10</option>
+      <option value="100">1-100</option>
+      <option value="1000">1-1000</option>
+    </select>
+  </label>
+  <label>Números por ronda:
+    <input type="number" id="count" min="2" max="20" value="5">
+  </label>
+  <label>Velocidad (ms):
+    <input type="number" id="speed" min="200" max="2000" step="100" value="800">
+  </label>
+  <button id="startBtn">Comenzar</button>
+</div>
+
+<div class="abaco-display" id="abacoDisplay">–</div>
+
+<div class="results" id="results"></div>
+
+<script>
+const startBtn = document.getElementById('startBtn');
+const display = document.getElementById('abacoDisplay');
+const resultsDiv = document.getElementById('results');
+
+function getRandomInt(max) {
+  return Math.floor(Math.random() * max) + 1;
+}
+
+function calculateAnswer(numbers, operation) {
+  switch(operation) {
+    case 'sum': return numbers.reduce((a,b)=>a+b,0);
+    case 'sub': return numbers.reduce((a,b)=>a-b);
+    case 'mul': return numbers.reduce((a,b)=>a*b,1);
+  }
+}
+
+startBtn.addEventListener('click', async () => {
+  const operation = document.getElementById('operation').value;
+  const range = parseInt(document.getElementById('range').value);
+  const count = parseInt(document.getElementById('count').value);
+  const speed = parseInt(document.getElementById('speed').value);
+  
+  display.textContent = '';
+  resultsDiv.innerHTML = '';
+  
+  let numbers = [];
+  
+  for(let i = 0; i < count; i++) {
+    let num = getRandomInt(range);
+    numbers.push(num);
+    display.textContent = num;
+    await new Promise(r => setTimeout(r, speed));
+  }
+  
+  const answer = calculateAnswer(numbers, operation);
+  display.textContent = '✓';
+  const resultText = document.createElement('p');
+  resultText.className = 'result-text';
+  resultText.textContent = `Números: ${numbers.join(', ')} | Resultado (${operation}): ${answer}`;
+  resultsDiv.appendChild(resultText);
+});
+</script>
+
+</body>
+</html>
